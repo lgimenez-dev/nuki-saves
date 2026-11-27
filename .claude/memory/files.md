@@ -32,3 +32,5 @@ Rutas relativas a `nuki-saves-back/` salvo que se indique.
 | `../nuki-saves-front/nginx.conf` | SPA fallback + proxy `/api/` → `backend:3000/` |
 | `../docker-compose.yml` | postgres + redis + backend + frontend |
 | `../docs/*.md` | flow (deploy.md y youtube-bot-detection.md: locales, ignorados) |
+| `../docs/architecture-light.html` + `.png` | Diagrama de arquitectura usado en el README raíz (fondo blanco, colores de marca, 4:3). El PNG se genera con Edge headless: `msedge --headless=new --force-device-scale-factor=2 --window-size=1272,954 --screenshot=...` |
+| `../docs/architecture.html` + `.png` | Variante oscura (paleta water.css) del mismo diagrama, no usada en el README |

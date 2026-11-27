@@ -85,6 +85,11 @@ GET /files/:filename → res.download() from public/temp/
 - `.env.example` raíz usa las test keys públicas de reCAPTCHA de Google para que funcione out-of-the-box
 - Gotcha: si la IPv4 pública está flaggeada por YouTube (CGNAT), en el host anda (IPv6) pero en contenedores falla con "not a bot" → cookies o correr sin Docker
 
+## Docs / README (2026-11-27)
+- README raíz: badges shields.io (for-the-badge) del stack + diagrama `docs/architecture-light.png` en vez del ASCII
+- Si cambia la arquitectura: editar `docs/architecture-light.html` (SVG a mano) y regenerar el PNG (ver files.md)
+- Estilo preferido por el usuario: bordes rectos, colores planos de marca por producto, endpoints en recuadro azul outline con texto gris bold
+
 ## Scripts
 - `pnpm dev` — nodemon
 - `pnpm migrate` — corre migraciones PostgreSQL

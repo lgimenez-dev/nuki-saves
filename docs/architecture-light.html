@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nuki Saves Architecture</title>
+<style>
+  /* light variant: flat brand colors */
+  :root {
+    color-scheme: light;
+    --background-body: #ffffff;
+    --background: #ffffff;
+    --text-main: #111111;
+    --border: #c9d6e3;
+  }
+  * { box-sizing: border-box; border-radius: 0 !important; }
+  html, body { margin: 0; }
+  body {
+    background: var(--background-body);
+    color: var(--text-main);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+    line-height: 1.5;
+    padding: 16px;
+  }
+  main { max-width: 1240px; margin: 0 auto; }
+  .frame {
+    background: var(--background);
+    border: 1px solid var(--border);
+    padding: 16px;
+    overflow-x: auto;
+  }
+  svg { display: block; width: 100%; min-width: 760px; height: auto; }
+  svg text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+  svg .mono { font-family: ui-monospace, "Cascadia Code", Consolas, monospace; }
+  svg .t { font-size: 19px; font-weight: 600; }
+  svg .s { font-size: 15px; }
+  svg .ep { font-size: 15px; font-weight: 700; fill: #555b63; }
+  svg .lbl { font-size: 15px; fill: #555b63; }
+</style>
+</head>
+<body>
+<main>
+  <div class="frame">
+    <svg viewBox="0 0 1200 883" role="img" aria-label="Architecture diagram: Browser, proxy, Express API, PostgreSQL, BullMQ, download worker, yt-dlp, temp storage and cleanup worker">
+      <defs>
+        <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" fill="#6b7280"/>
+        </marker>
+      </defs>
+
+      <g transform="translate(0,18)">
+      <!-- ============ EDGES ============ -->
+      <g stroke="#6b7280" stroke-width="1.75" fill="none">
+        <!-- Browser -> Proxy -> Express -->
+        <path d="M170 86 V134" marker-end="url(#arr)"/>
+        <path d="M170 212 V260" marker-end="url(#arr)"/>
+        <!-- Express -> Postgres / BullMQ -->
+        <path d="M310 300 H390 V234 H468" marker-end="url(#arr)"/>
+        <path d="M390 300 V360 H468" marker-end="url(#arr)"/>
+        <!-- BullMQ -> Download worker -->
+        <path d="M610 398 V458" marker-end="url(#arr)"/>
+        <!-- Worker -> yt-dlp (spawn) -->
+        <path d="M750 498 H888" marker-end="url(#arr)"/>
+        <!-- yt-dlp -> storage -->
+        <path d="M1030 536 V608" marker-end="url(#arr)"/>
+        <!-- Worker -> storage (zip) -->
+        <path d="M690 536 V630 H888" marker-end="url(#arr)"/>
+        <!-- Express route spine -->
+        <path d="M60 338 V680 H108"/>
+        <path d="M60 498 H108"/>
+        <!-- Worker -> status (job state) -->
+        <path d="M468 498 H312" marker-end="url(#arr)"/>
+        <!-- Storage -> files route -->
+        <path d="M888 680 H312" marker-end="url(#arr)"/>
+        <!-- Cleanup -> storage -->
+        <path d="M1030 770 V702" marker-end="url(#arr)" stroke-dasharray="6 5"/>
+      </g>
+
+      <!-- Edge labels -->
+      <g>
+        <text x="182" y="116" class="mono lbl" fill="#111111" style="fill:#111111">/api/*</text>
+        <text x="182" y="242" class="lbl">strips /api prefix</text>
+        <text x="402" y="224" class="lbl">log row</text>
+        <text x="398" y="350" class="lbl">enqueue</text>
+        <text x="622" y="434" class="lbl">consume</text>
+        <text x="790" y="488" class="mono lbl" style="fill:#111111;font-weight:700">spawn</text>
+        <text x="1042" y="578" class="lbl">writes file</text>
+        <text x="702" y="600" class="lbl">zip (playlist)</text>
+        <text x="330" y="488" class="lbl">job state</text>
+        <text x="330" y="670" class="lbl">stream file</text>
+        <text x="1042" y="742" class="lbl">every 5 min</text>
+      </g>
+
+      <!-- Endpoints: blue outline, transparent, bold gray -->
+      <g>
+        <rect x="398" y="282" width="152" height="32" fill="none" stroke="#0076d1" stroke-width="1.75"/>
+        <text x="408" y="303" class="mono ep">POST /download</text>
+        <rect x="110" y="476" width="200" height="44" fill="none" stroke="#0076d1" stroke-width="1.75"/>
+        <text x="122" y="503" class="mono ep">GET /status/:jobId</text>
+        <rect x="110" y="658" width="200" height="44" fill="none" stroke="#0076d1" stroke-width="1.75"/>
+        <text x="122" y="685" class="mono ep">GET /files/:filename</text>
+      </g>
+
+      <!-- ============ NODES ============ -->
+      <g>
+        <!-- Browser (React) -->
+        <rect x="30" y="10" width="280" height="76" fill="#61dafb"/>
+        <text x="50" y="42" class="t" fill="#20232a">Browser</text>
+        <text x="50" y="68" class="s" fill="#20232a" fill-opacity="0.8">React 19 · Vite · Zustand</text>
+
+        <!-- Proxy (Vite) -->
+        <rect x="30" y="136" width="280" height="76" fill="#646cff"/>
+        <text x="50" y="168" class="t" fill="#ffffff">Vite dev proxy</text>
+        <text x="50" y="194" class="s" fill="#ffffff" fill-opacity="0.85">or nginx (Docker / prod)</text>
+
+        <!-- Express -->
+        <rect x="30" y="262" width="280" height="76" fill="#222222"/>
+        <text x="50" y="294" class="t" fill="#ffffff">Express API</text>
+        <text x="50" y="320" class="s" fill="#ffffff" fill-opacity="0.85">Express 5 · Node.js ESM</text>
+
+        <!-- PostgreSQL -->
+        <rect x="470" y="196" width="280" height="76" fill="#336791"/>
+        <text x="490" y="228" class="t" fill="#ffffff">PostgreSQL</text>
+        <text x="490" y="254" class="s mono" fill="#ffffff" fill-opacity="0.85">download_logs</text>
+
+        <!-- BullMQ (Redis) -->
+        <rect x="470" y="322" width="280" height="76" fill="#dc382d"/>
+        <text x="490" y="354" class="t" fill="#ffffff">BullMQ queue</text>
+        <text x="490" y="380" class="s" fill="#ffffff" fill-opacity="0.85">Redis</text>
+
+        <!-- Download worker (Node.js) -->
+        <rect x="470" y="460" width="280" height="76" fill="#3c873a"/>
+        <text x="490" y="492" class="t" fill="#ffffff">Download worker</text>
+        <text x="490" y="518" class="s" fill="#ffffff" fill-opacity="0.85">progress · cancel · zip</text>
+
+        <!-- yt-dlp -->
+        <rect x="890" y="460" width="280" height="76" fill="#efdb43"/>
+        <text x="910" y="492" class="t" fill="#1a1a1a">yt-dlp</text>
+        <text x="910" y="518" class="s" fill="#3a3a3a">+ ffmpeg</text>
+
+        <!-- Temp storage -->
+        <rect x="890" y="610" width="280" height="90" fill="#5b6673"/>
+        <text x="910" y="640" class="t" fill="#ffffff">Temp storage</text>
+        <text x="910" y="664" class="s mono" fill="#ffffff" fill-opacity="0.85">public/temp/</text>
+        <text x="910" y="686" class="s mono" fill="#ffffff" fill-opacity="0.85">&lt;uuid&gt;.&lt;ext|zip&gt;</text>
+
+        <!-- Cleanup worker (Node.js) -->
+        <rect x="890" y="772" width="280" height="76" fill="#3c873a"/>
+        <text x="910" y="804" class="t" fill="#ffffff">Cleanup worker</text>
+        <text x="910" y="830" class="s" fill="#ffffff" fill-opacity="0.85">deletes expired files</text>
+      </g>
+      </g>
+    </svg>
+  </div>
+</main>
+</body>
+</html>

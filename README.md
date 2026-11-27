@@ -1,5 +1,23 @@
 # Nuki Saves
 
+<p align="center">
+  <img src="https://img.shields.io/badge/Node.js-5FA04E?style=for-the-badge&logo=nodedotjs&logoColor=white" alt="Node.js">
+  <img src="https://img.shields.io/badge/Express_5-000000?style=for-the-badge&logo=express&logoColor=white" alt="Express 5">
+  <img src="https://img.shields.io/badge/BullMQ-DC382D?style=for-the-badge" alt="BullMQ">
+  <img src="https://img.shields.io/badge/Redis-DC382D?style=for-the-badge&logo=redis&logoColor=white" alt="Redis">
+  <img src="https://img.shields.io/badge/PostgreSQL-336791?style=for-the-badge&logo=postgresql&logoColor=white" alt="PostgreSQL">
+  <img src="https://img.shields.io/badge/yt--dlp-EFDB43?style=for-the-badge&logoColor=black" alt="yt-dlp">
+  <img src="https://img.shields.io/badge/FFmpeg-007808?style=for-the-badge&logo=ffmpeg&logoColor=white" alt="FFmpeg">
+  <br>
+  <img src="https://img.shields.io/badge/React_19-61DAFB?style=for-the-badge&logo=react&logoColor=black" alt="React 19">
+  <img src="https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript">
+  <img src="https://img.shields.io/badge/Vite-646CFF?style=for-the-badge&logo=vite&logoColor=white" alt="Vite">
+  <img src="https://img.shields.io/badge/Zustand-443E38?style=for-the-badge" alt="Zustand">
+  <img src="https://img.shields.io/badge/nginx-009639?style=for-the-badge&logo=nginx&logoColor=white" alt="nginx">
+  <img src="https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white" alt="Docker">
+  <img src="https://img.shields.io/badge/pnpm-F69220?style=for-the-badge&logo=pnpm&logoColor=white" alt="pnpm">
+</p>
+
 Self-hosted web app for downloading videos and audio from social media. You paste a link, pick the quality or audio format, and the server downloads it in the background with [yt-dlp](https://github.com/yt-dlp/yt-dlp). The browser polls for progress and gets a preview and a download button when the file is ready.
 
 This repository has the two halves of the project:
@@ -49,24 +67,9 @@ Other sites are not supported for now.
 
 ## Architecture
 
-```
-Browser (React)
-   │  /api/*
-   ▼
-Vite dev proxy  ─or─  nginx (Docker / prod)      ← strips the /api prefix
-   │
-   ▼
-Express API ── POST /download ──► PostgreSQL (download_logs)
-   │                └─────────► BullMQ queue (Redis)
-   │                                   │
-   │                                   ▼
-   │                           Download worker ── spawn ──► yt-dlp (+ ffmpeg)
-   │                                   │                        │
-   │                                   ▼                        ▼
-   ├── GET /status/:jobId ◄── job state            public/temp/<uuid>.<ext|zip>
-   └── GET /files/:filename ─────────────────────────────────────┘
-                                   Cleanup worker (every 5 min) deletes old files
-```
+<p align="center">
+  <img src="docs/architecture-light.png" alt="Architecture: Browser → Vite proxy / nginx → Express API → PostgreSQL and BullMQ (Redis) → download worker → yt-dlp + ffmpeg → temp storage, served back through GET /status and GET /files; a cleanup worker deletes old files every 5 minutes">
+</p>
 
 The full request lifecycle is in [docs/flow.md](docs/flow.md).
 
