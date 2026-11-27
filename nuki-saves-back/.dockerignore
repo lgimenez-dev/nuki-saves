@@ -1,0 +1,10 @@
+node_modules
+public/temp
+public/logs
+.env
+*.log
+.claude
+.git
+README.md
+Dockerfile
+.dockerignore

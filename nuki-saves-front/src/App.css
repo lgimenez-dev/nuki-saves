@@ -1,0 +1,177 @@
+main {
+  max-width: 640px;
+  margin: auto;
+  padding: 2rem 1rem;
+}
+
+.app-logo {
+  display: block;
+  width: 150px;
+  height: 150px;
+  margin: 0 auto 0.5rem;
+}
+
+h1 {
+  text-align: center;
+  margin-bottom: 0.25rem;
+}
+
+.platforms {
+  text-align: center;
+  opacity: 0.6;
+  font-size: 0.9rem;
+  margin-bottom: 1.5rem;
+}
+
+.url-form {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.url-form input[type="url"] {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.recaptcha-row {
+  display: flex;
+  justify-content: center;
+  margin-top: 1rem;
+}
+
+.submit-btn {
+  display: block;
+  margin: 1.5rem auto 0;
+  width: 100%;
+  background-color: #27ae60;
+  border-color: #27ae60;
+}
+
+@media (min-width: 640px) {
+  .submit-btn {
+    width: auto;
+    min-width: 10rem;
+  }
+}
+
+.submit-btn:hover:not(:disabled) {
+  background-color: #219a52;
+  border-color: #219a52;
+}
+
+.cancel-row {
+  display: flex;
+  justify-content: center;
+  margin-top: 0.75rem;
+}
+
+.cancel-btn {
+  background: none;
+  border: 1px solid currentColor;
+  opacity: 0.6;
+  font-size: 0.85rem;
+  padding: 0.25rem 1rem;
+}
+
+.cancel-btn:hover {
+  opacity: 1;
+}
+
+.error-box {
+  border: 1px solid #c0392b;
+  border-radius: 4px;
+  padding: 1rem;
+  margin-top: 1rem;
+  color: #c0392b;
+}
+
+.error-box p {
+  margin: 0 0 0.75rem;
+}
+
+.result-box {
+  margin-top: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.result-box video,
+.result-box audio {
+  width: 100%;
+  border-radius: 4px;
+}
+
+.result-box img {
+  max-width: 280px;
+  width: 100%;
+  height: auto;
+  align-self: center;
+  border-radius: 4px;
+}
+
+.result-actions {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.result-actions a {
+  text-decoration: none;
+}
+
+.options-panel {
+  margin-top: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.options-row {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.option-field {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+}
+
+.option-field span {
+  opacity: 0.7;
+  white-space: nowrap;
+}
+
+.option-field select {
+  margin: 0;
+}
+
+.options-checks {
+  gap: 1.25rem;
+}
+
+.checkbox-label {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.9rem;
+  cursor: pointer;
+  user-select: none;
+}
+
+.checkbox-label input[type="checkbox"] {
+  margin: 0;
+  cursor: pointer;
+}
+
+.image-thumbnail {
+  border-radius: 4px;
+  max-height: 200px;
+  object-fit: cover;
+}

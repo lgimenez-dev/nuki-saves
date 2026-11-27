@@ -1,0 +1,31 @@
+# Dependencies & builds
+node_modules/
+dist/
+dist-ssr/
+
+# Environment & secrets
+.env
+*.env
+!.env.example
+cookies.txt
+
+# Personal VPS notes, kept locally only
+docs/deploy.md
+docs/youtube-bot-detection.md
+
+# Backend runtime files
+nuki-saves-back/public/temp/
+nuki-saves-back/public/logs/
+*.log
+
+.claude/
+
+# Editors / OS
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.vs/
+.DS_Store
+*.suo
+*.sw?
+*.local

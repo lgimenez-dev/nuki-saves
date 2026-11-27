@@ -1,0 +1,90 @@
+name: nuki-saves
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${PG_DATABASE:-social_downloader}
+      POSTGRES_USER: ${PG_USER:-postgres}
+      POSTGRES_PASSWORD: ${PG_PASSWORD:-postgres}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build: ./nuki-saves-back
+    restart: unless-stopped
+    # node as PID 1 ignores SIGTERM: tini forwards signals so `docker compose down` stops it cleanly
+    init: true
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      PORT: 3000
+      NODE_ENV: production
+      FRONTEND_ORIGIN: ${FRONTEND_ORIGIN:-http://localhost:8080}
+      # Requests arrive through the frontend's nginx: trust one hop so req.ip is the real client IP
+      TRUST_PROXY: 1
+      BULL_BOARD_ENABLED: ${BULL_BOARD_ENABLED:-false}
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      PG_HOST: postgres
+      PG_PORT: 5432
+      PG_DATABASE: ${PG_DATABASE:-social_downloader}
+      PG_USER: ${PG_USER:-postgres}
+      PG_PASSWORD: ${PG_PASSWORD:-postgres}
+      MAX_FILE_AGE_MINS: ${MAX_FILE_AGE_MINS:-60}
+      RATE_LIMIT_WINDOW_MS: ${RATE_LIMIT_WINDOW_MS:-60000}
+      RATE_LIMIT_MAX: ${RATE_LIMIT_MAX:-100}
+      DOWNLOAD_PER_DAY_LIMIT: ${DOWNLOAD_PER_DAY_LIMIT:-50}
+      DOWNLOAD_COOLDOWN_SECS: ${DOWNLOAD_COOLDOWN_SECS:-10}
+      RECAPTCHA_ENABLED: ${RECAPTCHA_ENABLED:-true}
+      # Defaults: Google's public reCAPTCHA test keys (see .env.example)
+      RECAPTCHA_SECRET_KEY: ${RECAPTCHA_SECRET_KEY:-6LeIxAcTAAAAAGG-vFI1TnRWxMZNFuojJ4WifJWe}
+      # YT_DLP_COOKIES_PATH: /run/secrets/cookies.txt
+    # Optional: Netscape cookies file for YouTube's "confirm you're not a bot" check (keep it out of git)
+    # volumes:
+    #   - ./cookies.txt:/run/secrets/cookies.txt:ro
+    ports:
+      # Localhost only: direct API access and Bull Board (/admin/queues, no auth) when BULL_BOARD_ENABLED=true
+      - "127.0.0.1:3000:3000"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:3000/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
+  frontend:
+    build:
+      context: ./nuki-saves-front
+      args:
+        VITE_RECAPTCHA_SITE_KEY: ${VITE_RECAPTCHA_SITE_KEY:-6LeIxAcTAAAAAJcZVRqyHh1Ux6HRDBLCiSR3fpdt}
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "${FRONTEND_PORT:-8080}:80"
+
+volumes:
+  pgdata:
+  redisdata:
