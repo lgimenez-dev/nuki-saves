@@ -18,7 +18,8 @@ nuki-saves-back/public/temp/
 nuki-saves-back/public/logs/
 *.log
 
-.claude/
+# Claude Code (shared config is versioned, personal settings are not)
+.claude/settings.local.json
 
 # Editors / OS
 .vscode/*
