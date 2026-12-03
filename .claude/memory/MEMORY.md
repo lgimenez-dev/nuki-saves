@@ -86,9 +86,16 @@ GET /files/:filename → res.download() from public/temp/
 - Gotcha: si la IPv4 pública está flaggeada por YouTube (CGNAT), en el host anda (IPv6) pero en contenedores falla con "not a bot" → cookies o correr sin Docker
 
 ## Docs / README (2026-11-27)
-- README raíz: badges shields.io (for-the-badge) del stack + diagrama `docs/architecture-light.png` en vez del ASCII
+- README raíz: badges shields.io (for-the-badge) del stack en sección `## Technologies` (debajo de la descripción) + diagrama `docs/architecture-light.png` en "How it works". Sin secciones "Repository layout" ni "Documentation" ni tabla de carpetas (quitadas 2026-12-02)
 - Si cambia la arquitectura: editar `docs/architecture-light.html` (SVG a mano) y regenerar el PNG (ver files.md)
 - Estilo preferido por el usuario: bordes rectos, colores planos de marca por producto, endpoints en recuadro azul outline con texto gris bold
+- README raíz: Instagram y TikTok listados como "🔜 Coming soon" en Supported platforms (solo doc, sin soporte en código) (2026-12-02)
+- README raíz: sección Features es solo una lista de nombres; el detalle vive en `docs/features.md` (mantener ambos en sync) (2026-12-02)
+- Instrucciones de setup centralizadas en `docs/running-locally.md`; README raíz solo tiene quick start Docker + link; back/front README no repiten pasos de instalación (2026-12-02)
+- README back: conciso — intro con links a flow.md y running-locally.md (una vez), Stack, API (solo tabla de endpoints, sin body de POST /download), Scripts, Env vars, Project structure. Sin Scope, Docker ni Further reading (2026-12-02)
+- README front: intro (links a features.md + running-locally.md) + screenshot, Stack, Features (detalles propios del front), How it talks to the API, Env vars, Scripts, Project structure. Sin Supported platforms, Download options ni Docker (2026-12-02)
+- Project structure en ambos README: árbol ASCII con box-drawing (├── └── │), 📁 carpetas / 📄 archivos, comentarios `#` alineados. El usuario lo prefiere a imágenes JPEG (2026-12-02)
+- Gotcha: `.env.example` del back/front no traen las test keys de reCAPTCHA (back RECAPTCHA_ENABLED=true con placeholder) → la guía indica qué completar
 
 ## Scripts
 - `pnpm dev` — nodemon
